@@ -4,7 +4,8 @@
 
 <p align="center">
   <b>VideoRadarSim</b><br>
-  <i>From ordinary video to trainable mmWave radar data — physics-first, toolbox-ready.</i>
+  <i>From ordinary video to trainable mmWave radar data — physics-first, toolbox-ready.</i><br>
+  Developed by <a href="https://zhengshuntian.github.io/">Shuntian Zheng</a>, University of Warwick
 </p>
 
 <p align="center">
