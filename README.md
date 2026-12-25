@@ -44,6 +44,8 @@ But progress is bottlenecked by **data**:
 
 We are not building a black-box video-to-heatmap generator. We are building an **open, extensible physical pipeline**: video → 3D human mesh → radar scatterers → FMCW IF → Range-Angle-Doppler heatmaps, with export formats that plug into [RadarHPE-Toolbox](https://github.com/DandongExpress/RadarHPE-Toolbox).
 
+In our own tests against a real 60 GHz radar, with motion capture as input, VideoRadarSim had the best overall scores among the simulators we tried.
+
 That separation of concerns is the point: each stage can be improved independently, validated against physics, and reused across papers — instead of another one-off simulation script that dies with the paper.
 
 ---
