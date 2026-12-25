@@ -183,6 +183,7 @@ VideoRadarSim is the **data generation** layer of a broader open stack for deplo
 | Project | Role | Venue |
 |---------|------|-------|
 | **VideoRadarSim** (this repo) | Video / mesh → synthetic mmWave data | Open infrastructure |
+| [RadarSceneStudio](https://github.com/DandongExpress/RadarSceneStudio) | A sentence or a few lines of text → rooms and moving people, as input for this simulator | Open infrastructure |
 | [RadarHPE-Toolbox](https://github.com/DandongExpress/RadarHPE-Toolbox) | Unified train / eval / model zoo | Open infrastructure |
 | [PPPR](https://github.com/DandongExpress/PPPR) | Physics-informed human representation | UbiComp / IMWUT 2026 |
 | [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) | Doppler prompting for stable pose | ICML 2026 |
