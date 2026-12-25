@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python"></a>
   <a href="https://github.com/DandongExpress/RadarHPE-Toolbox"><img src="https://img.shields.io/badge/companion-RadarHPE--Toolbox-0A66C2" alt="Toolbox"></a>
-  <img src="https://img.shields.io/badge/status-v0.1%20alpha-orange" alt="Status">
+  <img src="https://img.shields.io/badge/status-v0.2%20alpha-orange" alt="Status">
 </p>
 
 <p align="center">
@@ -56,7 +56,7 @@ That separation of concerns is the point: each stage can be improved independent
 
 **For researchers**
 - Physics-guided FMCW synthesis (chirp → IF → FFT)
-- TI radar profiles aligned with HuPR / XRF55 / MMVR
+- TI radar profiles from single chips to a cascade; your own radar is one YAML file
 - Pose-labeled synthetic heatmaps for pretraining & ablation
 - Export layout ready for RadarHPE-Toolbox
 
@@ -82,32 +82,80 @@ RGB Video / Mesh  →  3D Human  →  Scatterers  →  FMCW IF  →  Heatmap  �
 
 ## Quick start
 
+### Your videos → radar data, with one command
+
 ```bash
 git clone https://github.com/DandongExpress/VideoRadarSim.git
 cd VideoRadarSim
-pip install -e .
+pip install -e ".[video]"
 
-# Phase-0 demo: synthetic human mesh → Range-Angle heatmaps (no video / GPU needed)
-videoradar demo-mesh --frames 30 -o outputs/demo
-
-# List built-in radar profiles
-videoradar list-profiles
+python run.py
 ```
+
+`run.py` finds every video in the folder [`videos/`](videos) and simulates what a radar at the place of the camera would measure. Three
+samples are included. **Put your own videos there and run it again.**
+
+<p align="center"><img src="assets/video_to_mmwave.gif" alt="Video, static environment and its echoes, human mesh, and the simulated radar signal" width="100%"></p>
+
+For every video, `outputs/` gets this animation, `recording.npz` (ADC samples and 3D pose labels) and `motion.npz` (joints and human
+mesh). Write the distance to the person and the size of your room into [`videos/settings.yaml`](videos/settings.yaml); they are not taken
+from the video. It runs on a CPU, and your videos stay on your computer. The first run downloads the pose model of MediaPipe (31 MB).
+
+### Without a video
+
+```bash
+videoradar demo --gif                                 # a person who squats: no video, no GPU, no download
+videoradar simulate walk --room -r ti_iwr1843boost    # another movement and radar, with the echoes of a room
+videoradar radars                                     # the built-in radars
+```
+
+`videoradar demo` and `simulate` write `recording.npz` (ADC samples and 3D pose labels), `overview.png` and, with `--gif`, an animation:
+
+<p align="center"><img src="assets/demo.gif" alt="A simulated walk: skeleton, distance and velocity, distance and direction" width="90%"></p>
 
 ### Python API
 
 ```python
-from videoradar import simulate_from_video
+import videoradar as vr
 
-result = simulate_from_video(
-    "walk.mp4",
-    radar_profile="ti_iwr1843boost",  # HuPR-style profile
-    output_dir="synthetic/hupr/",
-)
-# result.heatmaps: (T, R, A) — ready for HPE training pipelines
+person = vr.movement('walk', seconds=6, distance=3.0)
+recording = vr.simulate(person, 'ti_iwr6843aop', room=vr.Room(floor=0.3, diffuse=0.1))
+
+recording.adc                       # complex ADC samples: frames, antennas, samples, chirps
+recording.pose                      # 26 joints in mm, relative to the hips
+vr.range_doppler(recording.adc)     # the input of RadarHPE-Toolbox, PULSE, Agile and PPPR
 ```
 
-> **v0.1 note:** The core physics path (mesh → FMCW → heatmap) is working. Full video→SMPL recovery lands in v0.2; until then, the video command uses a synthetic human-motion fallback while preserving the same export format.
+The person can also come from a video, from any skeleton, or from a mesh:
+
+```python
+person = vr.motion_from_video('walk.mp4', distance=3.5)                       # pip install "videoradar[video]"
+person = vr.Motion.from_joints(joints, fps=30, layout='smpl', up='y')          # AMASS, WHAM, GVHMR, ...
+person = vr.Motion(joints, fps=30, vertices=vertices, faces=faces)             # your own body mesh
+person = person.with_mesh()                                                    # or a closed mesh around any skeleton
+```
+
+### Data for RadarHPE-Toolbox
+
+```bash
+videoradar dataset -n 200 -o data/simulated           # another person, place, direction and room in every recording
+```
+
+```python
+import radarhpe
+data = radarhpe.create_dataset('mmradpose', root='data/simulated', split='all')
+```
+
+For PULSE, Agile and PPPR, join it with the real recordings. Simulated people have numbers from 101, so they are only used for
+training, and validation and test stay real:
+
+```python
+vr.merge_datasets('data/both', 'data/mmRadPose', 'data/simulated')
+```
+
+[`examples/mix_with_real.py`](examples/mix_with_real.py) trains a network of the toolbox with a few real and many simulated recordings.
+
+> **v0.2 note:** the simulator was written anew. The video step uses MediaPipe Pose, whose model file is downloaded once. Please read the [limitations](docs/limitations.md) before you train on simulated data.
 
 ---
 
@@ -115,14 +163,16 @@ result = simulate_from_video(
 
 | Module | Role |
 |--------|------|
-| `videoradar.vision` | Video → 3D mesh recovery (WHAM / 4D-Humans planned) |
-| `videoradar.scatter` | Mesh → radar scatterers (visibility + RCS weighting) |
-| `videoradar.radar` | FMCW IF synthesis + Range / Doppler / Angle FFT |
-| `videoradar.export` | RadarHPE-Toolbox–oriented bundles (`heatmaps/`, metadata, pose GT) |
+| `videoradar.video` · `videoradar.motion` · `videoradar.library` | The moving person: from a video, from other skeletons, or a built-in movement |
+| `videoradar.body` · `videoradar.mesh` · `videoradar.scatter` | Skin points or a closed mesh around the skeleton (or your mesh) → visible points and their echo strength |
+| `videoradar.radar` · `videoradar.signal` | Radar settings and antennas; FMCW signal, echoes of the room and its furniture, noise |
+| `videoradar.process` · `videoradar.plot` · `videoradar.scene` | Range / Doppler / angle FFT, micro-Doppler; pictures and animations |
+| `videoradar.run` | All steps for a folder of videos |
+| `videoradar.dataset` | Data sets in the layouts of RadarHPE-Toolbox |
 
-Built-in profiles: `ti_iwr1843boost` · `ti_iwr6843isk` · `ti_awr2243`
+Built-in radars: `ti_iwr6843aop` (antenna on package) · `ti_iwr1843boost` (77 GHz) · `ti_iwr6843isk` (60 GHz) · `ti_awr2243` (cascade of four chips). Your own radar is a YAML file of a dozen lines.
 
-Docs: [Physics assumptions](docs/physics_assumptions.md) · [Limitations](docs/limitations.md) · [Tutorials](docs/Tutorials.md) · [Roadmap](docs/roadmap.md)
+Docs: [Physics](docs/physics_assumptions.md) · [Limitations](docs/limitations.md) · [Tutorials](docs/Tutorials.md) · [Roadmap](docs/roadmap.md)
 
 ---
 
@@ -136,6 +186,7 @@ VideoRadarSim is the **data generation** layer of a broader open stack for deplo
 | [RadarHPE-Toolbox](https://github.com/DandongExpress/RadarHPE-Toolbox) | Unified train / eval / model zoo | Open infrastructure |
 | [PPPR](https://github.com/DandongExpress/PPPR) | Physics-informed human representation | UbiComp / IMWUT 2026 |
 | [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) | Doppler prompting for stable pose | ICML 2026 |
+| [Agile mmWave HPE](https://github.com/DandongExpress/Agile-MmWave-Hpe) | Lightweight pose estimation for edge devices | ICME 2026 |
 
 ```text
   Video ──► VideoRadarSim ──► Synthetic Heatmaps
@@ -158,9 +209,9 @@ If you care about **privacy-preserving sensing that survives new rooms and new r
 
 | Version | Focus |
 |---------|--------|
-| **v0.1** (now) | Mesh → FMCW → heatmap; TI profiles; Toolbox export; CLI demos |
-| **v0.2** | Video→SMPL backends; simple room clutter; multipath approx; Toolbox loader |
-| **v0.3** | PPPR-style joint scatterers; differentiable forward; optional sim-to-real refiner |
+| **v0.1** | Mesh → FMCW → heatmap; TI profiles |
+| **v0.2** (now) | New core: ADC signal with absolute level, MIMO in azimuth and elevation, room echoes, GPU, differentiable; video step; Toolbox data sets |
+| **v0.3** | Better depth from video; PPPR-style joint scatterers; better materials and rooms |
 | **v0.4** | Real-vs-synthetic reports; multi-person; community model recipes |
 
 See [docs/roadmap.md](docs/roadmap.md) for the full checklist.

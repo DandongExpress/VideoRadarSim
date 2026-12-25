@@ -1,0 +1,16 @@
+# TI IWR1843BOOST: 3 transmitters, 4 receivers. Turned by 90 degrees (roll_deg: 90), it measures elevation instead of azimuth.
+source: >-
+  Waveform as published by Lee et al., WACV 2023 (arXiv 2210.12564), Table 1: slope 60.012 MHz/us, 256 samples at 4400 ksps, 72 us per chirp,
+  64 chirps, 10 frames per second. The three transmitters take turns. Height of the radar and direction of the raised transmitter
+  (up): assumed.
+start_freq_hz: 77.0e+9
+bandwidth_hz: 3.4916e+9        # 60.012 MHz/us x 256 / 4.4 MHz
+samples: 256
+sample_rate_hz: 4.4e+6
+loops: 64
+chirp_time_s: 72.0e-6
+frame_rate_hz: 10
+tx: [[0, 0], [2, -1], [4, 0]]  # the second one is half a wavelength higher
+rx: [[0, 0], [1, 0], [2, 0], [3, 0]]
+beamwidth_deg: [110, 50]
+position: [0, 0, 1.0]

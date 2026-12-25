@@ -36,6 +36,10 @@ models/
 *.mp4
 *.avi
 *.mkv
+videos/*
+!videos/README.md
+!videos/settings.yaml
+!videos/sample_*.mp4
 
 # Coverage
 .coverage

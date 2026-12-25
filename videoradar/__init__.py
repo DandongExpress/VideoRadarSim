@@ -1,18 +1,22 @@
-"""VideoRadarSim — physics-first video-to-mmWave simulation."""
+"""VideoRadarSim: from a moving person to mmWave radar data with pose labels.
 
-from videoradar.pipeline import SimulationResult, simulate_from_mesh_sequence, simulate_from_video
-from videoradar.radar.config import RadarProfile, load_radar_profile
+    import videoradar as vr
 
-__version__ = "0.1.0"
-
-__all__ = [
-    "__version__",
-    "RadarProfile",
-    "load_radar_profile",
-    "SimulationResult",
-    "simulate_from_mesh_sequence",
-    "simulate_from_video",
-]
-
-
-
+    motion = vr.movement('squat', distance=3)             # or vr.motion_from_video('me.mp4'), vr.Motion.load('motion.npz')
+    recording = vr.simulate(motion)                       # ADC samples and poses
+    vr.write_dataset('outputs/demo', [motion])            # files that RadarHPE-Toolbox, PULSE, Agile and PPPR read
+"""
+from videoradar import plot, scene
+from videoradar.body import Body, MeshBody
+from videoradar.dataset import merge_datasets, write_dataset
+from videoradar.library import MOVEMENTS, movement, random_movements
+from videoradar.mesh import HumanMesh
+from videoradar.motion import Motion
+from videoradar.process import micro_doppler, rad_cube, range_angle, range_doppler, remove_static
+from videoradar.radar import Radar, list_radars, load_radar
+from videoradar.scatter import Reflection
+from videoradar.signal import Room, add_noise, echoes, static_echoes, surface_echoes
+from videoradar.simulate import Recording, frames, simulate
+from videoradar.skeleton import BONES, JOINTS
+from videoradar.version import __version__
+from videoradar.video import motion_from_video

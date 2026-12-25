@@ -1,0 +1,19 @@
+# Settings for the videos in this folder. All of them are optional.
+
+all:                                  # for every video
+  seconds: 10                         # length that is used
+  radar: ti_iwr1843boost              # "videoradar radars" lists the others; a YAML file works as well
+
+# For one video, by its file name. Example for your own:
+#
+# me.mp4:
+#   start_distance: 3.5               # metres from the camera to the person at the start; sets the scale of everything
+#   start: 2                          # skip the first seconds
+#   room:
+#     back: 5                         # metres from the camera to the wall behind the person
+#     width: 6                        # between the side walls
+#     boxes: [[1.5, 4, 0, 0.6, 0.6, 1.8]]    # furniture: x, y, z, width, depth, height
+
+sample_walk.mp4: {fov: 60, room: {back: 5.5, width: 7}}
+sample_raise_arms.mp4: {fov: 60, room: {back: 5.5, width: 7}}
+sample_squat.mp4: {fov: 60, room: {back: 5.5, width: 7}}

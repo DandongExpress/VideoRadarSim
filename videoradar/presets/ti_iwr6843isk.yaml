@@ -1,0 +1,16 @@
+# TI IWR6843ISK with the settings of XRF55.
+source: >-
+  XRF55, param_configuration.lua in github.com/airslab2020/XRF55-repo: start 60 GHz, slope 27.013 MHz/us, ADC start 5 us,
+  256 samples at 3000 ksps, idle 7 us, ramp 140 us, 192 chirps every 50 ms. That script switches on all three transmitters in every
+  chirp; here they take turns (64 loops), like the axes tx x chirp of the published data. Height of the radar: assumed.
+start_freq_hz: 60.135e+9
+bandwidth_hz: 2.3051e+9        # 27.013 MHz/us x 256 / 3 MHz
+samples: 256
+sample_rate_hz: 3.0e+6
+loops: 64
+chirp_time_s: 147.0e-6
+frame_rate_hz: 20
+tx: [[0, 0], [2, -1], [4, 0]]
+rx: [[0, 0], [1, 0], [2, 0], [3, 0]]
+beamwidth_deg: [110, 50]
+position: [0, 0, 1.0]

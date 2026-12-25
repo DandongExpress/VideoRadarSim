@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use VideoRadarSim, please cite it and the relevant method papers."
 title: VideoRadarSim
-version: 0.1.0
+version: 0.2.0
 authors:
   - family-names: Zheng
     given-names: Shuntian
