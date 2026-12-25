@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.jpg" alt="VideoRadarSim — from ordinary video to privacy-preserving mmWave sensing" width="100%">
+  <img src="assets/video_to_mmwave.gif" alt="VideoRadarSim — video, static environment and its echoes, human mesh, and the simulated mmWave signal, in step" width="100%">
 </p>
 
 <p align="center">
@@ -97,9 +97,7 @@ python run.py
 `run.py` finds every video in the folder [`videos/`](videos) and simulates what a radar at the place of the camera would measure. Three
 samples are included. **Put your own videos there and run it again.**
 
-<p align="center"><img src="assets/video_to_mmwave.gif" alt="Video, static environment and its echoes, human mesh, and the simulated radar signal" width="100%"></p>
-
-For every video, `outputs/` gets this animation, `recording.npz` (ADC samples and 3D pose labels) and `motion.npz` (joints and human
+For every video, `outputs/` gets an animation like the one at the top of this page, `recording.npz` (ADC samples and 3D pose labels) and `motion.npz` (joints and human
 mesh). Write the distance to the person and the size of your room into [`videos/settings.yaml`](videos/settings.yaml); they are not taken
 from the video. It runs on a CPU, and your videos stay on your computer. The first run downloads the pose model of MediaPipe (31 MB).
 
