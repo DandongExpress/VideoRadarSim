@@ -66,7 +66,8 @@ def motion_from_landmarks(world, image, visibility, fps, size, fov_deg=None, til
         distance: metres between camera and person in the first second. Measure it if you do not know the field of view, which is
             then worked out from it.
         upright: turn the person so that the trunk is above the feet while standing. Switch it off for somebody who lies or sits.
-        smooth: seconds; longer removes more jitter and also fast movements. Depth is smoothed over twice this time.
+        smooth: seconds; longer removes more jitter and also fast movements. Depth is smoothed over twice this time, the
+            distance of the whole body over four times.
     """
     from scipy.signal import savgol_filter
     world, image, visibility = (np.asarray(a, dtype=np.float64) for a in (world, image, visibility))
@@ -89,6 +90,9 @@ def motion_from_landmarks(world, image, visibility, fps, size, fov_deg=None, til
         world = world @ np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]]).T
     centre = (image - .5) * np.asarray(size)
     weight = visibility.clip(0, 1) ** 2 + 1e-6
+    # Elbows and hands do not tell where somebody stands: their depth is a rough guess, and an arm that is stretched towards the
+    # camera would push the whole body backwards
+    weight[:, 13:23] *= 1e-6
     where = locate(world, centre, weight, focal)
     if distance:
         first = max(1, int(fps))
@@ -102,7 +106,8 @@ def motion_from_landmarks(world, image, visibility, fps, size, fov_deg=None, til
         w = min(w, (len(x) - 1) // 2 * 2 + 1)
         return savgol_filter(x, w, 2, axis=0) if w > 3 else x
     pose = np.concatenate([filtered(world[..., :2], window), filtered(world[..., 2:], 2 * window + 1)], -1)
-    joints = pose + filtered(where, 2 * window + 1)[:, None]
+    path = np.concatenate([filtered(where[:, :2], 2 * window + 1), filtered(where[:, 2:], 4 * window - 1)], -1)
+    joints = pose + path[:, None]
     # camera (x right, y down, z forward) -> world (x right, y away, z up)
     p = joints[..., [0, 2, 1]] * [1, 1, -1]
     t = math.radians(tilt_deg)

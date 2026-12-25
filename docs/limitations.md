@@ -6,8 +6,8 @@
 - The echoes of the room matter. A network that was trained on real data from one room expects the echoes of that room, and its error
   is larger on simulated data. The reverse holds as well.
 - **Use movements of real people.** The built-in movements are for demos, tests and teaching. In our check with mmRadPose they did not
-  help a network on real recordings. What helped was to simulate the movements of a few real recordings again, in many random rooms,
-  and to train on both. That check covers one data set, one radar and one validation person.
+  help a network on real recordings. What helped a little, and more than ordinary augmentation, was to simulate the movements of a few
+  real recordings again, in many random rooms, and to train on both. That check covers one data set, one radar and one validation person.
 - Simulation alone does not replace real recordings: a network trained only on simulated data stays far behind one trained on real data.
 - Always test on real recordings, and do not report results on simulated data as results of a radar.
 

@@ -1,5 +1,6 @@
 """Skeletons, movements, bodies, and the geometry of the video step."""
 import math
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -162,6 +163,19 @@ def test_people_do_not_lean_towards_the_camera():
                                 for w, u in ((world, True), (leaning, True), (leaning, False)))
     assert np.abs(height(corrected) - height(straight)).max() < .02
     assert np.abs(height(raw) - height(straight)).max() > .25
+
+
+def test_arms_do_not_push_the_body_away():
+    m = movement('stand', 4, distance=2.5)
+    p = m.joints.copy()
+    reach = .45 * np.sin(np.arange(len(p)) / m.fps * math.pi) ** 2  # both arms towards the camera and back
+    for side in ('left', 'right'):
+        for name, part in (('elbow', .5), ('wrist', 1), ('hand tip', 1.2)):
+            p[:, INDEX[f'{side} {name}'], 1] -= part * reach
+    world, image, seen, _ = camera(replace(m, joints=p), 65, (1280, 720), 1.2)
+    world[:, 13:23, 2] *= .4  # MediaPipe sees too little of the depth
+    hips = motion_from_landmarks(world, image, seen, m.fps, (1280, 720)).joints[:, 0]
+    assert np.ptp(hips[:, 1]) < .02
 
 
 def test_missing_video(tmp_path):

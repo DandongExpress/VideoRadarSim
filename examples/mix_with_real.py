@@ -77,7 +77,7 @@ def main():
     simulated = radarhpe.create_dataset('mmradpose', root=args.simulated, split='all')
     simulated = simulated.load(range(len(simulated)))
 
-    chosen = random.permutation(numbers)[:max(1, round(args.share * len(numbers)))]
+    chosen = np.random.default_rng(1).permutation(numbers)[:max(1, round(args.share * len(numbers)))]
     rows = [r[:FRAMES] for n in chosen for r in [np.flatnonzero(real.recording[real.index] == n)]]
     few = real.load(np.concatenate(rows))
     print(f'{len(chosen)} real recordings with {len(few[1])} frames, {len(simulated[1])} simulated frames, '
